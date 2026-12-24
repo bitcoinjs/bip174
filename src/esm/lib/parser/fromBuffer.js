@@ -113,11 +113,15 @@ export function psbtFromBuffer(buffer, txGetter) {
     }
     outputKeyVals.push(output);
   }
-  return psbtFromKeyVals(unsignedTx, {
+  const psbt = psbtFromKeyVals(unsignedTx, {
     globalMapKeyVals,
     inputKeyVals,
     outputKeyVals,
   });
+  if (offset !== buffer.length) {
+    throw new Error('Format Error: Extra data after PSBT');
+  }
+  return psbt;
 }
 export function checkKeyBuffer(type, keyBuf, keyNum) {
   if (tools.compare(keyBuf, Uint8Array.from([keyNum]))) {
