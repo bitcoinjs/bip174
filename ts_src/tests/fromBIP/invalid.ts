@@ -1,6 +1,8 @@
 import tape from 'tape';
 import { Psbt } from '../../lib/psbt.js';
 import { fixtures } from '../fixtures/invalid.js';
+import { fixtures as validFixtures } from '../fixtures/valid.js';
+import * as tools from 'uint8array-tools';
 import { transactionFromBuffer } from '../utils/txTools.js';
 
 // const res: any[] = [];
@@ -23,3 +25,16 @@ for (const f of fixtures) {
 //   jsonStr = jsonStr.replace(/ \+\n""\n/g, '');
 //   console.log(jsonStr);
 // }, 3000);
+
+for (const tail of [
+  Uint8Array.from([0x00]),
+  Uint8Array.from([0x01, 0x02, 0x03, 0x04]),
+]) {
+  tape('Test: Should throw "Format Error: Extra data after PSBT"', t => {
+    const raw = tools.concat([tools.fromBase64(validFixtures[0]), tail]);
+    t.throws(() => {
+      Psbt.fromBuffer(raw, transactionFromBuffer);
+    }, new RegExp('Format Error: Extra data after PSBT'));
+    t.end();
+  });
+}

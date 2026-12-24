@@ -140,11 +140,17 @@ export function psbtFromBuffer(
     outputKeyVals.push(output);
   }
 
-  return psbtFromKeyVals(unsignedTx, {
+  const psbt = psbtFromKeyVals(unsignedTx, {
     globalMapKeyVals,
     inputKeyVals,
     outputKeyVals,
   });
+
+  if (offset !== buffer.length) {
+    throw new Error('Format Error: Extra data after PSBT');
+  }
+
+  return psbt;
 }
 
 interface PsbtFromKeyValsArg {
